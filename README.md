@@ -1,309 +1,633 @@
-# Mautic MCP Server
+# Inovatize Mautic MCP Remote
 
-A comprehensive Model Context Protocol (MCP) server for Mautic 7 (Columba Edition) marketing automation platform. Supports both v1 (FOSRestBundle) and v2 (API Platform) endpoints with 68 tools.
+Servidor remoto [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) para integração de assistentes de inteligência artificial com o [Mautic](https://www.mautic.org/).
 
-[![GitHub Stars](https://img.shields.io/github/stars/Cbrown35/mantic-MCP?style=social)](https://github.com/Cbrown35/mantic-MCP/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/Cbrown35/mantic-MCP)](https://github.com/Cbrown35/mantic-MCP/issues)
-[![GitHub License](https://img.shields.io/github/license/Cbrown35/mantic-MCP)](https://github.com/Cbrown35/mantic-MCP/blob/main/LICENSE)
+O projeto permite que clientes MCP, como ChatGPT e outros assistentes compatíveis, interajam com uma instalação do Mautic por meio de ferramentas que utilizam a API REST da plataforma.
 
-## Quick Start
+Desenvolvido pela [Inovatize](https://inovatize.digital).
+
+---
+
+## Sobre o projeto
+
+O Inovatize Mautic MCP Remote é baseado no projeto Mantic MCP, desenvolvido por Cbrown35, e adaptado para oferecer suporte a conexões remotas utilizando o transporte Streamable HTTP.
+
+A aplicação funciona de maneira independente do Mautic. A comunicação com a plataforma é realizada por meio da API REST e autenticação OAuth2.
+
+Isso permite utilizar o MCP sem instalar plugins adicionais diretamente na instalação do Mautic.
+
+### Principais características
+
+- Compatibilidade com Mautic 7.
+- Integração com a API REST do Mautic.
+- Autenticação OAuth2.
+- Suporte aos endpoints API v1 e v2 do Mautic.
+- Transporte MCP via STDIO.
+- Transporte MCP remoto via Streamable HTTP.
+- Autenticação Bearer Token para conexões HTTP.
+- Controle de sessões MCP.
+- Limitação de requisições (Rate Limiting).
+- Controle de requisições simultâneas.
+- Validação de Host e Origin.
+- Encerramento gracioso (Graceful Shutdown).
+- Execução em Docker.
+- Implantação no EasyPanel.
+
+### Ferramentas disponíveis
+
+O servidor disponibiliza ferramentas MCP para interação com diferentes recursos do Mautic, incluindo:
+
+- Contatos
+- Empresas
+- Campanhas
+- Segmentos
+- E-mails
+- Formulários
+- Landing Pages
+- Ativos
+- Categorias
+- Tags
+- Pontuação de contatos
+- Estágios do ciclo de vida
+- Campos personalizados
+- Notas
+- Atividades
+- Webhooks
+- Relatórios
+- Projetos
+
+A implementação disponibiliza 68 ferramentas MCP.
+
+---
+
+## Arquitetura
+
+O servidor MCP funciona de forma independente da instalação do Mautic.
+
+```text
+Cliente MCP
+    |
+    | Streamable HTTP
+    |
+    v
+Inovatize Mautic MCP Remote
+    |
+    | OAuth2 + REST API
+    |
+    v
+Mautic 7
+```
+
+O cliente MCP realiza requisições HTTP autenticadas ao servidor remoto. O servidor processa as solicitações utilizando as ferramentas disponíveis e consulta ou executa operações na API do Mautic.
+
+### Tecnologias utilizadas
+
+- Node.js 24
+- TypeScript
+- Model Context Protocol SDK
+- Axios
+- Mautic REST API
+- OAuth2
+- Docker
+
+---
+
+## Requisitos
+
+Para executar o projeto:
+
+- Node.js 24 ou superior.
+- npm.
+- Uma instalação do Mautic com API REST habilitada.
+- Credenciais OAuth2 de um aplicativo cadastrado no Mautic.
+
+Para implantação em produção:
+
+- Servidor compatível com Docker.
+- Domínio configurado.
+- HTTPS habilitado.
+- Token de autenticação MCP exclusivo.
+
+---
+
+## Configuração
+
+As configurações são realizadas por meio de variáveis de ambiente.
+
+O arquivo `.env.example` contém um modelo de configuração.
+
+Copie o arquivo:
 
 ```bash
-# Clone and setup
-git clone https://github.com/Cbrown35/mantic-MCP.git
-cd mantic-MCP
-npm install
-
-# Configure your Mautic credentials
 cp .env.example .env
-# Edit .env with your Mautic API credentials
+```
 
-# Build and run
+Configure as variáveis conforme sua instalação.
+
+### 1. Configuração da API do Mautic
+
+```env
+MAUTIC_BASE_URL=https://your-mautic-instance.com/api/
+MAUTIC_CLIENT_ID=your_client_id_here
+MAUTIC_CLIENT_SECRET=your_client_secret_here
+MAUTIC_TOKEN_ENDPOINT=https://your-mautic-instance.com/oauth/v2/token
+```
+
+**Descrição:**
+
+| Variável | Descrição |
+|---|---|
+| `MAUTIC_BASE_URL` | Endereço base da API REST do Mautic |
+| `MAUTIC_CLIENT_ID` | Client ID do aplicativo OAuth2 |
+| `MAUTIC_CLIENT_SECRET` | Client Secret do aplicativo OAuth2 |
+| `MAUTIC_TOKEN_ENDPOINT` | Endpoint OAuth2 para obtenção de tokens |
+
+Os endpoints v1 utilizam diretamente a URL configurada em `MAUTIC_BASE_URL`. Os endpoints v2 são derivados automaticamente pela aplicação.
+
+### 2. Configuração do servidor MCP
+
+```env
+MCP_TRANSPORT=http
+MCP_AUTH_TOKEN=replace_with_a_strong_random_token
+
+HOST=0.0.0.0
+PORT=3000
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MCP_TRANSPORT` | `stdio` | Transporte utilizado: `stdio` ou `http` |
+| `MCP_AUTH_TOKEN` | - | Token de autenticação para conexões HTTP |
+| `HOST` | `0.0.0.0` | Interface de rede utilizada pelo servidor |
+| `PORT` | `3000` | Porta HTTP |
+
+Para gerar um token seguro:
+
+```bash
+openssl rand -hex 32
+```
+
+O token deve ser mantido em segredo e nunca publicado no GitHub.
+
+### 3. Gerenciamento de sessões
+
+```env
+MCP_MAX_SESSIONS=100
+MCP_SESSION_IDLE_TIMEOUT_MS=1800000
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MCP_MAX_SESSIONS` | `100` | Número máximo de sessões simultâneas |
+| `MCP_SESSION_IDLE_TIMEOUT_MS` | `1800000` | Tempo de inatividade antes da expiração da sessão |
+
+O tempo de inatividade é configurado em milissegundos.
+
+O servidor realiza a limpeza periódica de sessões expiradas.
+
+### 4. Controle de acesso
+
+```env
+MCP_ALLOWED_HOSTS=mcp.inovatize.digital
+MCP_ALLOWED_ORIGINS=
+```
+
+| Variável | Descrição |
+|---|---|
+| `MCP_ALLOWED_HOSTS` | Lista de hosts HTTP autorizados |
+| `MCP_ALLOWED_ORIGINS` | Lista de origens autorizadas |
+
+Os valores devem ser separados por vírgula.
+
+A validação de Origin permite requisições sem esse cabeçalho, característica importante para clientes MCP que não utilizam navegadores.
+
+Quando o cabeçalho Origin estiver presente, seu valor deverá corresponder a uma origem autorizada.
+
+### 5. Rate Limiting
+
+```env
+MCP_RATE_LIMIT_MAX=300
+MCP_RATE_LIMIT_WINDOW_MS=60000
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MCP_RATE_LIMIT_MAX` | `300` | Número máximo de requisições |
+| `MCP_RATE_LIMIT_WINDOW_MS` | `60000` | Janela de tempo em milissegundos |
+
+O controle utiliza uma janela deslizante para limitar o volume de requisições.
+
+Quando o limite é atingido, o servidor retorna HTTP 429 (Too Many Requests), acompanhado do cabeçalho `Retry-After`.
+
+### 6. Controle de concorrência
+
+```env
+MCP_MAX_CONCURRENT_REQUESTS=20
+MCP_MAX_CONCURRENT_PER_SESSION=5
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MCP_MAX_CONCURRENT_REQUESTS` | `20` | Limite global de requisições POST simultâneas |
+| `MCP_MAX_CONCURRENT_PER_SESSION` | `5` | Limite de requisições POST simultâneas por sessão |
+
+Esses limites ajudam a controlar a utilização dos recursos do servidor e evitar sobrecarga.
+
+### 7. Timeouts HTTP
+
+```env
+HTTP_HEADERS_TIMEOUT_MS=15000
+HTTP_REQUEST_TIMEOUT_MS=120000
+HTTP_KEEP_ALIVE_TIMEOUT_MS=10000
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `HTTP_HEADERS_TIMEOUT_MS` | `15000` | Tempo máximo para recebimento dos cabeçalhos HTTP |
+| `HTTP_REQUEST_TIMEOUT_MS` | `120000` | Tempo máximo para recebimento completo da requisição |
+| `HTTP_KEEP_ALIVE_TIMEOUT_MS` | `10000` | Tempo de manutenção de conexões HTTP persistentes |
+
+### 8. Encerramento gracioso
+
+```env
+SHUTDOWN_TIMEOUT_MS=30000
+```
+
+Define o tempo máximo permitido para o encerramento do servidor.
+
+Durante o processo:
+
+1. Novas requisições são rejeitadas.
+2. O servidor deixa de aceitar novas conexões.
+3. As sessões MCP são encerradas.
+4. As conexões HTTP restantes são aguardadas.
+5. Se o prazo máximo for atingido, as conexões HTTP restantes são forçadas a fechar.
+
+### 9. Logging
+
+```env
+LOG_LEVEL=info
+```
+
+Define o nível de registro de logs da aplicação.
+
+---
+
+## Instalação e execução local
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/sandrovenezuela/inovatize-mautic-mcp.git
+
+cd inovatize-mautic-mcp
+```
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Compile o projeto:
+
+```bash
 npm run build
 ```
 
-Then add the server to your MCP configuration and start using natural language commands like:
-- "Search for all contacts with gmail in their email"
-- "Create a new project to organize my Q1 campaign resources"
-- "Clone campaign 5 and export it for staging"
-- "Send email template 12 to its assigned segment"
+Configure o arquivo `.env` com as credenciais do Mautic.
 
-## What's New in v2.0 (Mautic 7 Support)
+### Executando via STDIO
 
-### Projects (API v2)
-Organize marketing resources under a single logical structure using Mautic 7's new API Platform v2 endpoints.
-- **list_projects**, **get_project**, **create_project**, **update_project**, **patch_project**, **delete_project**
-
-### Campaign Import/Export
-Move complete campaign setups between environments.
-- **clone_campaign** - Clone an existing campaign
-- **export_campaign** - Export campaign data with all related assets
-- **import_campaign** - Import a campaign from JSON data
-
-### Campaign Analytics
-- **get_campaign_event_details** - Detailed metrics for campaign events
-- **get_campaign_graph_stats** - Campaign graph statistics for date ranges
-- **get_campaign_map_stats** - Geographic map statistics
-
-### Segment-Based Email Sending
-- **send_email_to_segment** - Send email to assigned segments with real-time audience adaptation
-
-### Email Reply Tracking
-- **record_email_reply** - Record email replies by tracking hash
-- **get_email_graph_stats** - Email graph statistics for date ranges
-
-### Deprecation Notice
-SMS API classes have been removed in Mautic 7. The `list_sms` and `create_sms` tools include deprecation warnings.
-
-## Features
-
-### Authentication
-- OAuth2 authentication with automatic token refresh
-- Secure credential management through environment variables
-- Dual API support: v1 (FOSRestBundle) and v2 (API Platform)
-
-### Contact Management (6 tools)
-- **create_contact** - Create new contacts with custom fields
-- **update_contact** - Update existing contact information
-- **get_contact** - Retrieve contact details by ID or email
-- **search_contacts** - Search contacts with filters and pagination
-- **delete_contact** - Remove contacts from Mautic
-- **add_contact_to_segment** - Add contacts to specific segments
-
-### Campaign Management (13 tools)
-- **list_campaigns** - Get all campaigns with status and statistics
-- **get_campaign** - Get detailed campaign information
-- **create_campaign** - Create new campaigns
-- **add_contact_to_campaign** - Add contacts to campaigns
-- **create_campaign_with_automation** - Create campaigns with full event automation
-- **execute_campaign** - Manually execute/trigger campaigns
-- **get_campaign_contacts** - Get contacts in a campaign with their status
-- **clone_campaign** - Clone an existing campaign (Mautic 7)
-- **export_campaign** - Export campaign data with assets (Mautic 7)
-- **import_campaign** - Import campaign from JSON data (Mautic 7)
-- **get_campaign_event_details** - Campaign event metrics (Mautic 7)
-- **get_campaign_graph_stats** - Campaign graph statistics (Mautic 7)
-- **get_campaign_map_stats** - Campaign geographic stats (Mautic 7)
-
-### Email Operations (8 tools)
-- **send_email** - Send emails to specific contacts
-- **list_emails** - Get all email templates and campaigns
-- **get_email** - Get detailed email information
-- **create_email_template** - Create new email templates
-- **get_email_stats** - Get email performance statistics
-- **send_email_to_segment** - Send email to segments (Mautic 7)
-- **record_email_reply** - Record email reply by tracking hash (Mautic 7)
-- **get_email_graph_stats** - Email graph statistics (Mautic 7)
-
-### Form Management (3 tools)
-- **list_forms** - Get all forms with submission counts
-- **get_form** - Get form details and fields
-- **get_form_submissions** - Get form submission data
-
-### Segment Management (3 tools)
-- **list_segments** - Get all contact segments
-- **create_segment** - Create new contact segments with filters
-- **get_segment_contacts** - Get contacts in a specific segment
-
-### Content Management (7 tools)
-- **list_assets** - Get all assets (PDFs, images, documents)
-- **get_asset** - Get asset details by ID
-- **create_asset** - Create new assets (local or remote)
-- **list_pages** - Get all landing pages
-- **create_page** - Create new landing pages
-- **list_sms** - Get all SMS templates [DEPRECATED in Mautic 7]
-- **create_sms** - Create SMS templates [DEPRECATED in Mautic 7]
-
-### Business Entities (10 tools)
-- **list_companies** - Get all companies
-- **create_company** - Create new companies
-- **add_contact_to_company** - Associate contacts with companies
-- **create_note** - Add notes to contacts or companies
-- **get_contact_notes** - Get all notes for a contact
-- **list_tags** - Get all available tags
-- **create_tag** - Create new tags
-- **add_contact_tags** - Add tags to contacts
-- **list_categories** - Get all categories
-- **create_category** - Create new categories
-
-### Advanced Features (7 tools)
-- **add_contact_points** - Add points to contacts
-- **subtract_contact_points** - Subtract points from contacts
-- **list_stages** - Get all lifecycle stages
-- **change_contact_stage** - Change contact's lifecycle stage
-- **list_contact_fields** - Get all contact custom fields
-- **create_contact_field** - Create new contact custom fields
-- **get_contact_activity** - Get contact interaction history
-
-### Integration & Automation (5 tools)
-- **list_webhooks** - Get all webhooks
-- **create_webhook** - Create new webhooks
-- **upload_file** - Upload files to Mautic
-- **list_reports** - Get all reports
-- **create_report** - Create custom reports
-
-### Project Management - API v2 (6 tools, Mautic 7)
-- **list_projects** - List all projects
-- **get_project** - Get project details
-- **create_project** - Create a new project
-- **update_project** - Fully update an existing project
-- **patch_project** - Partially update a project
-- **delete_project** - Delete a project
-
-## Installation
-
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
-- Access to a Mautic 7 instance with API credentials
-
-### Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Cbrown35/mantic-MCP.git
-   cd mantic-MCP
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and fill in your Mautic API credentials:
-   ```env
-   MAUTIC_BASE_URL=https://your-mautic-instance.com/api/
-   MAUTIC_CLIENT_ID=your_client_id_here
-   MAUTIC_CLIENT_SECRET=your_client_secret_here
-   MAUTIC_TOKEN_ENDPOINT=https://your-mautic-instance.com/oauth/v2/token
-   ```
-
-4. **Build the server:**
-   ```bash
-   npm run build
-   ```
-
-5. **Configure MCP settings:**
-   Add the server to your MCP configuration file:
-   ```json
-   {
-     "mcpServers": {
-       "mautic-server": {
-         "command": "node",
-         "args": ["/path/to/mautic-server/build/index.js"],
-         "env": {
-           "MAUTIC_BASE_URL": "https://your-mautic-instance.com/api/",
-           "MAUTIC_CLIENT_ID": "your_client_id",
-           "MAUTIC_CLIENT_SECRET": "your_client_secret",
-           "MAUTIC_TOKEN_ENDPOINT": "https://your-mautic-instance.com/oauth/v2/token"
-         },
-         "disabled": false,
-         "autoApprove": []
-       }
-     }
-   }
-   ```
-
-## Architecture
-
-### Dual API Support
-
-Mautic 7 has a three-tier API architecture:
-
-| Layer | Purpose | Endpoints |
-|-------|---------|-----------|
-| **API Platform 4.x** | New v2 REST endpoints (JSON-LD/Hydra) | `/api/v2/projects` |
-| **FOSRestBundle** | Existing v1 endpoints | `/api/contacts`, `/api/campaigns`, etc. |
-| **FOSOAuthServerBundle** | OAuth2 authentication | `/oauth/v2/token` |
-
-The MCP server automatically manages both API versions. v1 endpoints use the configured `MAUTIC_BASE_URL` directly, while v2 endpoints are derived automatically.
-
-### Project Structure
-
-```
-src/
-├── index.ts              # Entry point: server setup and startup
-├── types/                # TypeScript interfaces
-│   ├── common.ts         # Shared types (OAuth2Token, ToolResult, etc.)
-│   ├── contacts.ts       # MauticContact interface
-│   ├── campaigns.ts      # MauticCampaign interface
-│   ├── emails.ts         # MauticEmail interface
-│   ├── forms.ts          # MauticForm interface
-│   ├── segments.ts       # MauticSegment interface
-│   └── projects.ts       # MauticProject interface (Mautic 7)
-├── api/
-│   └── client.ts         # Dual API client (v1 + v2) with OAuth2
-└── tools/
-    ├── index.ts           # Tool registry and dispatch
-    ├── contacts.ts        # Contact tools
-    ├── campaigns.ts       # Campaign tools (includes Mautic 7 additions)
-    ├── emails.ts          # Email tools (includes Mautic 7 additions)
-    ├── forms.ts           # Form tools
-    ├── segments.ts        # Segment tools
-    ├── projects.ts        # Project tools (Mautic 7 API v2)
-    ├── content.ts         # Asset, page, and SMS tools
-    ├── business.ts        # Company, note, tag, and category tools
-    ├── advanced.ts        # Points, stages, fields, and activity tools
-    └── integration.ts     # Webhook, file, and report tools
+```env
+MCP_TRANSPORT=stdio
 ```
 
-## Configuration
+Execute:
 
-### Environment Variables
+```bash
+node build/index.js
+```
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `MAUTIC_BASE_URL` | Your Mautic API base URL | `https://your-mautic.com/api/` |
-| `MAUTIC_CLIENT_ID` | OAuth2 Client ID | `1_abc123...` |
-| `MAUTIC_CLIENT_SECRET` | OAuth2 Client Secret | `secret123...` |
-| `MAUTIC_TOKEN_ENDPOINT` | OAuth2 Token Endpoint | `https://your-mautic.com/oauth/v2/token` |
+### Executando via Streamable HTTP
 
-### Obtaining Mautic API Credentials
+Configure:
 
-1. Log into your Mautic instance as an administrator
-2. Go to Settings > Configuration > API Settings
-3. Enable API access
-4. Go to Settings > API Credentials
-5. Create a new API credential with OAuth2 authorization
-6. Note down the Client ID and Client Secret
+```env
+MCP_TRANSPORT=http
+HOST=0.0.0.0
+PORT=3000
+MCP_AUTH_TOKEN=seu_token_seguro
+```
 
-## Error Handling
+Execute:
 
-The server includes comprehensive error handling:
-- Automatic OAuth2 token refresh
-- Detailed error messages from both v1 and v2 API formats
-- Graceful handling of authentication failures
-- Retry logic for transient errors
+```bash
+node --env-file=.env build/index.js
+```
 
-## Security
+O servidor ficará disponível em:
 
-- All credentials are stored as environment variables
-- OAuth2 tokens are automatically refreshed
-- No sensitive data is logged or exposed
-- Secure HTTPS communication with Mautic API
+```text
+http://localhost:3000/mcp
+```
 
-## Development
+Endpoint de saúde:
 
-To modify or extend the server:
+```text
+http://localhost:3000/health
+```
 
-1. Edit the source code in the `src/` directory
-2. Add new tools by creating a file in `src/tools/` and importing it in `src/tools/index.ts`
-3. Build the server: `npm run build`
-4. Test with the MCP Inspector: `npm run inspector`
+---
 
-## Contributing
+## Endpoints HTTP
 
-We welcome contributions! Please see the repository for contribution guidelines.
+### Health Check
 
-## License
+```http
+GET /health
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Endpoint público utilizado para verificar se a aplicação está funcionando.
 
-## Acknowledgments
+Resposta:
 
-- Built with the [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk) v1.26.0
-- Integrates with [Mautic 7](https://www.mautic.org/) (Columba Edition)
+```json
+{
+  "status": "ok"
+}
+```
+
+### MCP
+
+```http
+POST /mcp
+```
+
+Endpoint utilizado pelos clientes MCP para comunicação com o servidor.
+
+A autenticação é realizada por meio do cabeçalho:
+
+```http
+Authorization: Bearer SEU_TOKEN
+```
+
+O servidor utiliza o transporte Streamable HTTP do Model Context Protocol.
+
+As sessões são identificadas pelo cabeçalho `MCP-Session-Id`.
+
+---
+
+## Exemplos de utilização com cURL
+
+Os exemplos abaixo demonstram como testar a comunicação com o servidor MCP.
+
+Defina o endereço e o token:
+
+```bash
+MCP_URL="https://mcp.inovatize.digital/mcp"
+MCP_TOKEN="seu_token"
+```
+
+### 1. Verificar o servidor
+
+```bash
+curl -i https://mcp.inovatize.digital/health
+```
+
+Resposta esperada:
+
+```http
+HTTP/1.1 200 OK
+```
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### 2. Testar autenticação
+
+Sem token:
+
+```bash
+curl -i "$MCP_URL"
+```
+
+Resposta esperada:
+
+```http
+HTTP/1.1 401 Unauthorized
+```
+
+### 3. Inicializar uma sessão MCP
+
+```bash
+curl -i -X POST "$MCP_URL" \
+  -H "Authorization: Bearer $MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2025-03-26",
+      "capabilities": {},
+      "clientInfo": {
+        "name": "curl-test",
+        "version": "1.0.0"
+      }
+    }
+  }'
+```
+
+O servidor deverá retornar uma resposta de inicialização e o cabeçalho `MCP-Session-Id`.
+
+Utilize o identificador retornado nas próximas requisições.
+
+**Observação:** utilize a versão de protocolo negociada na resposta de inicialização nos cabeçalhos das requisições seguintes.
+
+### 4. Listar ferramentas disponíveis
+
+Defina o identificador da sessão:
+
+```bash
+SESSION_ID="seu_mcp_session_id"
+```
+
+Execute:
+
+```bash
+curl -i -X POST "$MCP_URL" \
+  -H "Authorization: Bearer $MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "MCP-Session-Id: $SESSION_ID" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list",
+    "params": {}
+  }'
+```
+
+O resultado deverá apresentar a lista de ferramentas MCP disponíveis.
+
+### 5. Encerrar uma sessão
+
+```bash
+curl -i -X DELETE "$MCP_URL" \
+  -H "Authorization: Bearer $MCP_TOKEN" \
+  -H "MCP-Session-Id: $SESSION_ID"
+```
+
+---
+
+## Implantação com Docker
+
+O projeto possui um Dockerfile com estratégia Multi-Stage Build.
+
+A primeira etapa instala as dependências de desenvolvimento e compila o código TypeScript.
+
+A segunda etapa cria a imagem de produção com apenas as dependências necessárias e os arquivos compilados.
+
+Para construir a imagem:
+
+```bash
+docker build -t inovatize-mautic-mcp:2.0.0 .
+```
+
+Para executar:
+
+```bash
+docker run -d \
+  --name inovatize-mautic-mcp \
+  --restart unless-stopped \
+  -p 3000:3000 \
+  --env-file .env \
+  inovatize-mautic-mcp:2.0.0
+```
+
+Verifique os logs:
+
+```bash
+docker logs -f inovatize-mautic-mcp
+```
+
+---
+
+## Implantação no EasyPanel
+
+O Inovatize Mautic MCP Remote pode ser implantado diretamente no EasyPanel utilizando o repositório GitHub.
+
+### Configuração do serviço
+
+| Parâmetro | Valor |
+|---|---|
+| Tipo de serviço | App |
+| Repositório | `sandrovenezuela/inovatize-mautic-mcp` |
+| Branch | `main` |
+| Build method | Dockerfile |
+| Dockerfile path | `Dockerfile` |
+| Porta interna | `3000` |
+| Host | `0.0.0.0` |
+
+### Domínio
+
+Configure o domínio:
+
+```text
+mcp.inovatize.digital
+```
+
+Habilite HTTPS e configure as variáveis de ambiente diretamente no EasyPanel.
+
+Não armazene credenciais reais no repositório GitHub nem diretamente na imagem Docker.
+
+---
+
+## Segurança
+
+O servidor implementa diferentes mecanismos de proteção:
+
+- Autenticação Bearer Token.
+- Comparação segura de tokens utilizando `timingSafeEqual`.
+- Validação de cabeçalho Host.
+- Validação de cabeçalho Origin.
+- Limitação de requisições.
+- Controle de concorrência global e por sessão.
+- Limite de sessões simultâneas.
+- Expiração de sessões inativas.
+- Limite de tamanho do corpo das requisições.
+- Timeouts HTTP.
+- Encerramento gracioso.
+
+### Recomendações para produção
+
+1. Utilize HTTPS em todas as conexões externas.
+2. Gere um token MCP forte e exclusivo.
+3. Não compartilhe credenciais OAuth2.
+4. Restrinja os hosts e as origens autorizadas.
+5. Utilize os limites de requisições adequados à capacidade da VPS.
+6. Mantenha Node.js e as dependências atualizados.
+7. Não publique arquivos `.env` no GitHub.
+
+### Gerenciamento de sessões
+
+As sessões MCP são armazenadas em memória.
+
+Isso significa que:
+
+- Reiniciar o servidor encerra as sessões existentes.
+- Os clientes precisam inicializar novas sessões após uma reinicialização.
+- A implementação atual utiliza um único processo de aplicação.
+
+Não utilize múltiplas réplicas independentes sem implementar previamente um mecanismo compartilhado de gerenciamento de sessões.
+
+---
+
+## Desenvolvimento
+
+Para acompanhar alterações no código TypeScript:
+
+```bash
+npm run watch
+```
+
+Para compilar:
+
+```bash
+npm run build
+```
+
+Para executar o MCP Inspector:
+
+```bash
+npm run inspector
+```
+
+---
+
+## Licença e créditos
+
+Este projeto é baseado no Mantic MCP, desenvolvido por Cbrown35.
+
+A implementação remota, as adaptações e os recursos adicionais são mantidos pela Inovatize.
+
+Consulte o repositório original e sua licença para informações sobre os termos de distribuição e atribuição:
+
+https://github.com/Cbrown35/mantic-mcp
+
+---
+
+## Inovatize
+
+A Inovatize oferece soluções de hospedagem, implementação e consultoria especializada em Mautic.
+
+Site: https://inovatize.digital
+
+Blog: https://inovatize.digital/blog
+
+**Inovatize — Automação de Marketing com Mautic.**
