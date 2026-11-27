@@ -120,3 +120,8 @@ jspm_packages/
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example

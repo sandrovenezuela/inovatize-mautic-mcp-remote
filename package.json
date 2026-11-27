@@ -1,18 +1,17 @@
 {
-  "name": "mantic.dzind",
+  "name": "inovatize-mautic-mcp",
   "version": "2.0.0",
-  "description": "A Model Context Protocol server for Mautic 7 (Columba Edition) marketing automation",
+  "description": "Inovatize Mautic MCP - Remote Model Context Protocol server for Mautic 7",
   "private": true,
   "type": "module",
   "bin": {
-    "mantic.dzind": "./build/index.js"
+    "inovatize-mautic-mcp": "./build/index.js"
   },
   "files": [
     "build"
   ],
   "scripts": {
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
-    "prepare": "npm run build",
     "watch": "tsc --watch",
     "inspector": "npx @modelcontextprotocol/inspector build/index.js"
   },
