@@ -19,8 +19,8 @@ services:
       # MCP HTTP server
       MCP_TRANSPORT: "http"
       MCP_AUTH_TOKEN: "${MCP_AUTH_TOKEN:?Configure a strong MCP_AUTH_TOKEN in Hostinger}"
-      HOST: "0.0.0.0"
-      PORT: "3000"
+      HOST: "${HOST}"
+      PORT: "${PORT}"
 
       # Host / Origin validation
       MCP_ALLOWED_HOSTS: "127.0.0.1:3000,localhost:3000,${MCP_ALLOWED_HOSTS:?Set the public hostname, e.g. mcp.example.com}"
@@ -52,12 +52,11 @@ services:
 
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.inovatize-mcp.rule=Host(`${TRAEFIK_HOST}`)"
-      - "traefik.http.routers.inovatize-mcp.entrypoints=websecure"
-      - "traefik.http.routers.inovatize-mcp.tls=true"
-      - "traefik.http.routers.inovatize-mcp.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.inovatize-mcp.service=inovatize-mcp"
-      - "traefik.http.services.inovatize-mcp.loadbalancer.server.port=3000"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=3000"
 
     healthcheck:
       test:
