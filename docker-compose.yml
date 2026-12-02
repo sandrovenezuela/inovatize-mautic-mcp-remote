@@ -5,8 +5,8 @@ services:
       context: https://github.com/sandrovenezuela/inovatize-mautic-mcp-remote.git#main
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       NODE_ENV: production
 
@@ -23,7 +23,7 @@ services:
       PORT: "3000"
 
       # Host / Origin validation
-      MCP_ALLOWED_HOSTS: "${MCP_ALLOWED_HOSTS:?Set the public hostname, e.g. mcp.example.com}"
+      MCP_ALLOWED_HOSTS: "127.0.0.1:3000,localhost:3000,${MCP_ALLOWED_HOSTS:?Set the public hostname, e.g. mcp.example.com}"
       MCP_ALLOWED_ORIGINS: "${MCP_ALLOWED_ORIGINS:-}"
 
       # Sessions
@@ -46,6 +46,18 @@ services:
       # Graceful shutdown and logging
       SHUTDOWN_TIMEOUT_MS: "${SHUTDOWN_TIMEOUT_MS:-30000}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
+
+      # Traefik Host
+      TRAEFIK_HOST: "${TRAEFIK_HOST:?Set the public hostname, e.g. mcp.example.com}"
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.inovatize-mcp.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.inovatize-mcp.entrypoints=websecure"
+      - "traefik.http.routers.inovatize-mcp.tls=true"
+      - "traefik.http.routers.inovatize-mcp.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.inovatize-mcp.service=inovatize-mcp"
+      - "traefik.http.services.inovatize-mcp.loadbalancer.server.port=3000"
 
     healthcheck:
       test:
