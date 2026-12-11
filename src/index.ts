@@ -887,6 +887,7 @@ async function runHttp(): Promise<void> {
     console.log(`Endpoint: http://localhost:${PORT}/mcp`);
     console.log(`Health: http://localhost:${PORT}/health`);
     console.log(`Maximum sessions: ${MAX_SESSIONS}`);
+    console.log(`MCP version: ${MCP_SERVER_VERSION}`);
     console.log('-------------------------------------');
 
   });
