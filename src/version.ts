@@ -1,1 +1,1 @@
-export const MCP_SERVER_VERSION = '2.0.1';
+export const MCP_SERVER_VERSION = '2.0.2';

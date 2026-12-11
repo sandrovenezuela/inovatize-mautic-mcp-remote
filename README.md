@@ -55,8 +55,9 @@ O servidor disponibiliza ferramentas MCP para interação com diferentes recurso
 - Webhooks
 - Relatórios
 - Projetos
+- Verificação das versões do Mautic e do servidor MCP
 
-A implementação disponibiliza 68 ferramentas MCP.
+A implementação disponibiliza 69 ferramentas MCP.
 
 ---
 
@@ -143,6 +144,10 @@ MAUTIC_TOKEN_ENDPOINT=https://your-mautic-instance.com/oauth/v2/token
 | `MAUTIC_TOKEN_ENDPOINT` | Endpoint OAuth2 para obtenção de tokens |
 
 Os endpoints v1 utilizam diretamente a URL configurada em `MAUTIC_BASE_URL`. Os endpoints v2 são derivados automaticamente pela aplicação.
+
+### Ferramenta `mautic_health`
+
+A ferramenta `mautic_health` faz uma chamada autenticada `GET /api/contacts?limit=1` e lê a versão do Mautic no cabeçalho `Mautic-Version` da resposta. Também informa a versão deste servidor MCP. Não requer plugin adicional, mas a credencial OAuth2 precisa ter permissão de leitura de contatos. A API REST padrão não fornece a versão do PHP nem detalhes do banco de dados.
 
 ### 2. Configuração do servidor MCP
 
