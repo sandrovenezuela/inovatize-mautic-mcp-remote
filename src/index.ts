@@ -28,6 +28,7 @@ import axios from 'axios';
 
 import { MauticApiClient } from './api/client.js';
 import { allToolDefinitions, dispatchTool } from './tools/index.js';
+import { MCP_SERVER_VERSION } from './version.js';
 
 // Environment variables
 
@@ -225,7 +226,7 @@ function createMauticMcpServer(): Server {
   const server = new Server(
     {
       name: 'inovatize-mautic-mcp',
-      version: '2.0.0',
+      version: MCP_SERVER_VERSION,
     },
     {
       capabilities: {
