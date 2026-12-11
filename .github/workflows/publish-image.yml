@@ -28,4 +28,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/sandrovenezuela/inovatize-mautic-mcp-remote:latest
+          tags: |
+            ghcr.io/sandrovenezuela/inovatize-mautic-mcp-remote:latest
+            ghcr.io/sandrovenezuela/inovatize-mautic-mcp-remote:v2.0.2
