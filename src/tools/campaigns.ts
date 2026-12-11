@@ -43,6 +43,23 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    name: 'update_campaign',
+    description: 'Partially update a campaign. Set isPublished to false to deactivate it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'number', description: 'Campaign ID' },
+        name: { type: 'string', description: 'Campaign name' },
+        alias: { type: 'string', description: 'Campaign alias' },
+        description: { type: 'string', description: 'Campaign description' },
+        isPublished: { type: 'boolean', description: 'Set to false to deactivate the campaign' },
+        publishUp: { type: 'string', description: 'Publish start date (YYYY-MM-DD HH:MM:SS)' },
+        publishDown: { type: 'string', description: 'Publish end date (YYYY-MM-DD HH:MM:SS)' },
+      },
+      required: ['id'],
+    },
+  },
+  {
     name: 'add_contact_to_campaign',
     description: 'Add a contact to a campaign',
     inputSchema: {
@@ -218,6 +235,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const response = await client.v1.post('/campaigns/new', args);
     return {
       content: [{ type: 'text', text: `Campaign created successfully:\n${JSON.stringify(response.data.campaign, null, 2)}` }],
+    };
+  },
+
+  async update_campaign(client: MauticApiClient, args: any) {
+    const { id, ...campaignData } = args;
+    const response = await client.v1.patch(`/campaigns/${id}/edit`, campaignData);
+    return {
+      content: [{ type: 'text', text: `Campaign ${id} updated successfully:\n${JSON.stringify(response.data.campaign, null, 2)}` }],
     };
   },
 

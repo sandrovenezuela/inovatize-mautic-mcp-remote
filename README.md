@@ -39,11 +39,11 @@ O servidor disponibiliza ferramentas MCP para interação com diferentes recurso
 
 - Contatos
 - Empresas
-- Campanhas
-- Segmentos
+- Campanhas (consulta, criação e atualização; sem exclusão)
+- Segmentos (consulta, criação, edição e exclusão)
 - E-mails
-- Formulários
-- Landing Pages
+- Formulários (consulta, submissões, criação, edição e exclusão)
+- Landing Pages (consulta, criação e atualização; sem exclusão)
 - Ativos
 - Categorias
 - Tags
@@ -57,7 +57,7 @@ O servidor disponibiliza ferramentas MCP para interação com diferentes recurso
 - Projetos
 - Verificação das versões do Mautic e do servidor MCP
 
-A implementação disponibiliza 69 ferramentas MCP.
+A implementação disponibiliza 76 ferramentas MCP.
 
 ---
 
@@ -501,7 +501,7 @@ A segunda etapa cria a imagem de produção com apenas as dependências necessá
 Para construir a imagem:
 
 ```bash
-docker build -t inovatize-mautic-mcp:2.0.0 .
+docker build -t inovatize-mautic-mcp:2.0.3 .
 ```
 
 Para executar:
@@ -512,7 +512,7 @@ docker run -d \
   --restart unless-stopped \
   -p 3000:3000 \
   --env-file .env \
-  inovatize-mautic-mcp:2.0.0
+  inovatize-mautic-mcp:2.0.3
 ```
 
 Verifique os logs:

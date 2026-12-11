@@ -73,6 +73,29 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    name: 'update_page',
+    description: 'Partially update a landing page. Set isPublished to false to deactivate it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'number', description: 'Landing page ID' },
+        title: { type: 'string', description: 'Page title' },
+        alias: { type: 'string', description: 'Page alias' },
+        description: { type: 'string', description: 'Page description' },
+        customHtml: { type: 'string', description: 'Custom HTML content' },
+        template: { type: 'string', description: 'Template name' },
+        isPublished: { type: 'boolean', description: 'Set to false to deactivate the page' },
+        publishUp: { type: 'string', description: 'Publish start date' },
+        publishDown: { type: 'string', description: 'Publish end date' },
+        language: { type: 'string', description: 'Page language locale' },
+        metaDescription: { type: 'string', description: 'Meta description for the page' },
+        redirectType: { type: 'number', enum: [301, 302], description: 'Redirect status for an unpublished page' },
+        redirectUrl: { type: 'string', description: 'Redirect URL for an unpublished page' },
+      },
+      required: ['id'],
+    },
+  },
+  {
     name: 'list_sms',
     description: '[DEPRECATED in Mautic 7] Get all SMS templates - SMS API classes have been removed',
     inputSchema: {
@@ -168,6 +191,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const response = await client.v1.post('/pages/new', payload);
     return {
       content: [{ type: 'text', text: `Landing page created successfully:\n${JSON.stringify(response.data.page, null, 2)}` }],
+    };
+  },
+
+  async update_page(client: MauticApiClient, args: any) {
+    const { id, ...pageData } = args;
+    const response = await client.v1.patch(`/pages/${id}/edit`, pageData);
+    return {
+      content: [{ type: 'text', text: `Landing page ${id} updated successfully:\n${JSON.stringify(response.data.page, null, 2)}` }],
     };
   },
 
